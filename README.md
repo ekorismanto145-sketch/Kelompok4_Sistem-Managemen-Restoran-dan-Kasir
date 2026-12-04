@@ -7,7 +7,7 @@
 - **GitHub Repository:** [https://github.com/ekorismanto145-sketch/PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04](https://github.com/ekorismanto145-sketch/PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04)
 
 ## Link Hosting Aplikasi
-- **URL Hosting:** `https://...` *(Silakan isi dengan link hosting/Vercel Anda jika sudah dideploy)*
+- **URL Hosting:** `https://kelompok4-sistem-managemen-restoran.vercel.app/` *
 
 ---
 
@@ -75,8 +75,8 @@ Dokumen ini juga merangkum seluruh pengerjaan proyek **PesanAja** dari awal hing
 ### Langkah Instalasi
 1. **Clone repository:**
    ```sh
-   git clone https://github.com/ekorismanto145-sketch/PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04.git
-   cd PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04
+   git clone https://github.com/ekorismanto145-sketch/PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok4.git
+   cd PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok4
    ```
 2. **Install dependencies PHP & JavaScript:**
    ```sh
