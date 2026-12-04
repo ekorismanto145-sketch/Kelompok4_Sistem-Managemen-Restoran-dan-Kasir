@@ -1,58 +1,81 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Dokumentasi Pengerjaan Proyek — PesanAja
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dokumen ini merangkum seluruh pengerjaan proyek **PesanAja** (Sistem Pemesanan Makanan & Kasir Restoran) dari awal hingga kondisi terbaru, beserta perbandingannya terhadap baseline [Proposal-PesanAja-PBWL.pdf](file:///c:/Users/Eko%20Rismanto/Downloads/Proposal-PesanAja-PBWL.pdf).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Kesesuaian dengan Baseline Proposal
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Aspek | Baseline Proposal | Implementasi Saat Ini | Status |
+| :--- | :--- | :--- | :--- |
+| **Role & Hak Akses** | 3 role (`customer`, `kasir`, `manajer`) | `Role` enum, kolom `users.role`, middleware `EnsureRole` (`role:...`) | Sesuai |
+| **Database Inti** | 6 tabel (`users`, `categories`, `menus`, `orders`, `order_items`, `payments`) | 6 tabel inti + kolom `users.avatar` | Sesuai |
+| **Status Pesanan** | 5 status via PHP Enum (`OrderStatus`) | `OrderStatus` enum + validasi transisi `canTransitionTo()` | Sesuai |
+| **Nomor Antrian** | Dibuat saat bayar, reset harian (`A-001`, ...), `lockForUpdate()` | `OrderService::markPaid()` dengan `DB::transaction()` + `lockForUpdate()` | Sesuai |
+| **Autentikasi & Keamanan** | Login/Register + redirect per role | `AuthController` (validasi ketat register), `PasswordResetController` (Virtual OTP Sandbox 1 menit), custom error pages (`403`, `404`, `419`, `422`, `500`) | Ditingkatkan |
+| **UI/UX** | Mobile-first (Tailwind + Alpine.js) | Layout responsif, komponen `status-badge` & `price`, sidebar slide-over Customer, POS & Histori Kasir, Dashboard & CRUD grid Manajer | Ditingkatkan |
+| **Pembayaran Online** | Midtrans Snap Sandbox + Webhook | **Disesuaikan:** Virtual Payment Sandbox (`MockPaymentController` + `PaymentService`) dengan QRIS image, VA BCA, GoPay, OVO | Disesuaikan |
+| **Database Engine** | Supabase PostgreSQL | MySQL lokal (`pesanaja`) di Laragon | Disesuaikan |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 2. Fitur Utama yang Sudah Diimplementasikan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Autentikasi, Keamanan & Profil
+- **Login & Register:** Validasi nama huruf saja, email `@` + `.com`, password minimal 8 karakter, ikon mata (*show/hide*) di semua field password.
+- **Lupa Password (Virtual OTP Sandbox):** Input email → kode OTP 6 digit tampil di banner sandbox dengan hitung mundur **60 detik real-time** → verifikasi OTP → buat password baru.
+- **Profil (`/profile`):** Upload/hapus foto profil (`storage/app/public/avatars`), edit nama, email, dan role akun, serta tombol **Kembali** sesuai role.
+- **Halaman Error HTTP:** `403`, `404`, `419`, `422`, dan `500` di `resources/views/errors/`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Customer (`/menu`, `/orders`, `/payment/{order}`)
+- **Katalog Menu & Live Search:** Grid responsif (2/3/4 kolom), filter kategori, dan pencarian *real-time* tanpa tekan Enter.
+- **Level Pedas & Pajak 10%:** Level 5–6 (+Rp1.000), Level 7–8 (+Rp2.000), serta perhitungan **Subtotal + Pajak (10%) = Total Pembayaran** di client & server (`OrderService`).
+- **Checkout & Pembayaran:** Dine-in (nomor meja `1–200`) / Take-away; bayar tunai ke kasir (langsung tampilkan kode pembelian) atau bayar online via **Virtual Payment Sandbox** (gambar QRIS dinamis, VA BCA, GoPay, OVO). Batalkan pesanan langsung menghapus order dan kembali ke `/menu`.
+- **Sidebar Slide-Over (☰) & Riwayat:** Menu, Riwayat Transaksi (bisa hapus riwayat yang berstatus `Selesai`), Profile, dan Logout.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Kasir (`/kasir`, `/kasir/pos`, `/kasir/history`)
+- **Antrian Pesanan (`/kasir`):** Papan kanban 3 kolom (*Menunggu Bayar*, *Diproses*, *Siap*) dengan jam *real-time* di header dan urutan pesanan terlama di atas.
+- **Daftar Menu / POS (`/kasir/pos`):** Pemesanan langsung untuk pelanggan *walk-in* dengan gambar produk, level pedas, dan pajak 10% yang langsung berstatus dibayar tunai.
+- **Histori Transaksi (`/kasir/history`):** Filter tanggal (maksimal hari ini) dan kartu yang bisa diklik untuk melihat detail item & pajak.
 
-## Agentic Development
+### Manajer (`/manajer`, `/manajer/orders`, `/manajer/menus`, `/manajer/categories`, `/manajer/kasir`, `/manajer/reports`)
+- **Dashboard:** Kartu ringkasan (*Omzet*, *Pesanan*, *Rata-rata / pesanan*), grafik *Pesanan per jam*, dan daftar *Menu terlaris*.
+- **Daftar Pesanan:** Filter tanggal (maksimal hari ini) dan *live search* kode pesanan.
+- **CRUD Lengkap:** Kategori, Menu (grid kartu seperti customer + upload foto + edit inline), dan Akun Kasir.
+- **Laporan Penjualan:** Filter rentang tanggal (maksimal hari ini), breakdown metode bayar, dan 5 menu terlaris.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## 3. Akun Demo (Seeder)
+- **Manajer:** `manager@pesanaja.com` / `Manager123`
+- **Kasir:** `kasir@pesanaja.com` / `Kasir123`
+- **Customer:** `customer@pesanaja.com` / `Customer123`
 
-php artisan boost:install
+---
+
+## 4. Menjalankan Proyek
+```sh
+php artisan migrate:fresh --seed
+php artisan storage:link
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 5. Pembaruan & Perbaikan Terbaru
+- **Customer Tanpa Login:** Rute `/register` dihapus; customer langsung diarahkan ke `/menu` dan dapat langsung memesan serta melihat riwayat pesanan berbasis *session* (`guest_order_ids`).
+- **Validasi Checkout Customer:** Menambahkan input **Nama Pemesan** (wajib huruf & spasi, tidak boleh spasi saja) dan **Nomor Meja** (wajib hanya untuk *Dine-in*). Keranjang desktop diposisikan di sebelah kanan menu (`lg:col-span-8` & `lg:col-span-4`).
+- **Stok Menu & Status Habis:** Menambahkan kolom `stock` pada tabel `menus` (otomatis berkurang saat checkout) dan `customer_name` pada tabel `orders`. Menu dengan `stock <= 0` otomatis berlabel **HABIS** di tampilan customer.
+- **Manajer (Stok & Validasi CRUD):** Menampilkan badge stok di setiap kartu menu (**Hijau** `> 100`, **Kuning** `50–100`, **Merah** `< 50`), notifikasi **Stok Menipis (< 50)** di Dashboard Manajer, serta validasi angka (`min:0`) untuk harga dan stok beserta label di form edit menu.
+- **Kasir (POS Take-Away, QRIS, Struk, & Mobile Sidebar):** POS Kasir khusus *Take-away* dengan input **Nama Pembeli**, pilihan pembayaran **Tunai** dan **QRIS** (lengkap dengan barcode QRIS), halaman **Cetak Struk** (`/kasir/orders/{order}/receipt`), tampilan nama pembeli di Antrian & Histori, serta **sidebar mobile (☰)** pada semua halaman Kasir.
+- **Lupa Password:** Dibatasi khusus untuk akun dengan role **Kasir** dan **Manajer**.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 6. Kesiapan Materi PBWL & Deployment (Vercel + Supabase)
+- **Sudah Diterapkan:** Routing & Blade Templating, Controller & Validasi Request, Migration & Eloquent ORM (`belongsTo`, `hasMany`, `hasOne`, `DB::transaction()`), Authentication & Middleware Role (`EnsureRole`), CRUD & File Upload, Session, Flash Message, dan Pagination.
+- **Sudah Diterapkan untuk Deployment (Vercel + Supabase):**
+  1. File `vercel.json` (`vercel-php@0.9.0` untuk PHP 8.4+ / Laravel 13, `buildCommand: npm run build`, `outputDirectory: public`) dan entry point serverless `api/index.php`.
+  2. Penyesuaian query `DashboardController` agar mendukung PostgreSQL (`EXTRACT(HOUR FROM created_at)`) dan MySQL (`HOUR(created_at)`).
+  3. Force HTTPS di `AppServiceProvider` saat `APP_ENV=production`.
+  4. Konfigurasi environment production (`DB_CONNECTION=pgsql`, `DB_PORT=6543`, `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_DRIVER=cookie`) disiapkan di Vercel Environment Variables.
