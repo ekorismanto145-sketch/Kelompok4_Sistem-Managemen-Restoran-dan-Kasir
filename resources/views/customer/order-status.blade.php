@@ -61,13 +61,17 @@
                         <x-price :amount="$item->price * $item->quantity" class="font-semibold" />
                     </div>
                 @endforeach
+                @php
+                    $orderSubtotal = $order->items->sum(fn ($item) => $item->price * $item->quantity);
+                    $orderTax = max(0, $order->total - $orderSubtotal);
+                @endphp
                 <div class="flex justify-between border-t border-slate-100 pt-2 text-slate-600">
                     <span>Subtotal</span>
-                    <x-price :amount="$order->subtotal" />
+                    <x-price :amount="$orderSubtotal" />
                 </div>
                 <div class="flex justify-between text-slate-600">
                     <span>Pajak (10%)</span>
-                    <x-price :amount="$order->tax" />
+                    <x-price :amount="$orderTax" />
                 </div>
                 <div class="flex justify-between border-t border-slate-100 pt-2 font-bold">
                     <span>Total</span>
