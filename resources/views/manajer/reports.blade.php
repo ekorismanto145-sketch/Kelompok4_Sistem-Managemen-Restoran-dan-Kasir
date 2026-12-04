@@ -1,19 +1,6 @@
 <x-app-layout title="Laporan Penjualan · PesanAja">
     <div class="min-h-screen md:flex">
-        <aside class="hidden w-60 shrink-0 bg-[#1E2A47] p-5 text-white md:block print:hidden">
-            <div class="text-xl font-extrabold">Pesan<span class="text-[#E4572E]">Aja</span></div>
-            <nav class="mt-8 space-y-1 text-sm">
-                <a href="{{ route('manajer.dashboard') }}" class="block rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/5">Dashboard</a>
-                <a href="{{ route('manajer.menus.index') }}" class="block rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/5">Menu</a>
-                <a href="{{ route('manajer.categories.index') }}" class="block rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/5">Kategori</a>
-                <a href="{{ route('manajer.kasir.index') }}" class="block rounded-xl px-3.5 py-2.5 text-slate-300 hover:bg-white/5">Akun Kasir</a>
-                <a href="{{ route('manajer.reports') }}" class="block rounded-xl bg-white/10 px-3.5 py-2.5 font-semibold">Laporan</a>
-                <form method="POST" action="{{ route('logout') }}" class="pt-4">
-                    @csrf
-                    <button type="submit" style="background-color: #dc2626; color: #ffffff;" class="w-full rounded-xl px-3.5 py-2.5 text-left font-semibold hover:opacity-90">Keluar</button>
-                </form>
-            </nav>
-        </aside>
+        @include('manajer.partials.sidebar')
 
         <main class="flex-1 p-4 md:p-8 print:p-0">
             <div class="mx-auto max-w-5xl">
