@@ -46,6 +46,12 @@
                     </div>
                 @endif
 
+                @if (session('error'))
+                    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 {{-- Form Tambah Menu --}}
                 <form method="POST" action="{{ route('manajer.menus.store') }}" enctype="multipart/form-data" class="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     @csrf
