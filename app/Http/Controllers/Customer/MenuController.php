@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Menu;
@@ -24,7 +25,7 @@ class MenuController extends Controller
 
         $occupiedTables = Order::where('type', 'dine_in')
             ->whereNotNull('table_number')
-            ->whereNotIn('status', ['completed', 'cancelled'])
+            ->whereNotIn('status', [OrderStatus::Selesai->value, OrderStatus::Batal->value])
             ->pluck('table_number')
             ->map(fn ($n) => (int) $n)
             ->unique()

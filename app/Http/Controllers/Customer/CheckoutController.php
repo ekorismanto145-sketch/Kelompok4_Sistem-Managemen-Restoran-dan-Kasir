@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderService;
@@ -32,7 +33,7 @@ class CheckoutController extends Controller
         if ($data['type'] === 'dine_in' && ! empty($data['table_number'])) {
             $isOccupied = Order::where('type', 'dine_in')
                 ->where('table_number', $data['table_number'])
-                ->whereNotIn('status', ['completed', 'cancelled'])
+                ->whereNotIn('status', [OrderStatus::Selesai->value, OrderStatus::Batal->value])
                 ->exists();
 
             if ($isOccupied) {
