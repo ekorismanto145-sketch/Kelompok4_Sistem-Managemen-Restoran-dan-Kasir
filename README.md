@@ -1,6 +1,17 @@
-# Dokumentasi Pengerjaan Proyek — PesanAja
+# PesanAja — Sistem Manajemen Restoran & Kasir
 
-Dokumen ini merangkum seluruh pengerjaan proyek **PesanAja** (Sistem Pemesanan Makanan & Kasir Restoran) dari awal hingga kondisi terbaru, beserta perbandingannya terhadap baseline [Proposal-PesanAja-PBWL.pdf](file:///c:/Users/Eko%20Rismanto/Downloads/Proposal-PesanAja-PBWL.pdf).
+## Deskripsi Aplikasi
+**PesanAja** adalah aplikasi web sistem pemesanan makanan dan kasir restoran (*Point of Sale*) berbasis **Laravel** dengan tampilan responsif (*mobile-first*) menggunakan **Tailwind CSS** dan **Alpine.js**. Aplikasi ini dirancang untuk mempermudah proses pemesanan oleh pelanggan, pengelolaan antrian dan transaksi oleh kasir, serta pemantauan laporan penjualan dan manajemen menu oleh manajer restoran.
+
+## Repository Project
+- **GitHub Repository:** [https://github.com/ekorismanto145-sketch/PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04](https://github.com/ekorismanto145-sketch/PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04)
+
+## Link Hosting Aplikasi
+- **URL Hosting:** `https://...` *(Silakan isi dengan link hosting/Vercel Anda jika sudah dideploy)*
+
+---
+
+Dokumen ini juga merangkum seluruh pengerjaan proyek **PesanAja** dari awal hingga kondisi terbaru, beserta perbandingannya terhadap baseline Proposal.
 
 ---
 
@@ -53,12 +64,74 @@ Dokumen ini merangkum seluruh pengerjaan proyek **PesanAja** (Sistem Pemesanan M
 
 ---
 
-## 4. Menjalankan Proyek
-```sh
-php artisan migrate:fresh --seed
-php artisan storage:link
-php artisan serve
-```
+## 4. Petunjuk Instalasi & Konfigurasi Project
+
+### Prasyarat
+- PHP >= 8.2 (atau 8.4+)
+- Composer
+- Node.js & NPM
+- MySQL / MariaDB (misal Laragon/XAMPP) atau PostgreSQL (Supabase)
+
+### Langkah Instalasi
+1. **Clone repository:**
+   ```sh
+   git clone https://github.com/ekorismanto145-sketch/PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04.git
+   cd PROYEKAKHIR-SistemManagemenRestoranDanKasir-Kelompok04
+   ```
+2. **Install dependencies PHP & JavaScript:**
+   ```sh
+   composer install
+   npm install
+   ```
+3. **Konfigurasi file environment (`.env`):**
+   ```sh
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database pada file `.env` (contoh untuk MySQL lokal):
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=pesanaja
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+4. **Migrasi database & seeder:**
+   ```sh
+   php artisan migrate:fresh --seed
+   php artisan storage:link
+   ```
+5. **Jalankan server pengembangan:**
+   ```sh
+   npm run dev
+   php artisan serve
+   ```
+   Buka aplikasi melalui browser di `http://127.0.0.1:8000`.
+
+---
+
+## 5. Alur Penggunaan Aplikasi
+
+### 1. Customer (Tanpa Login)
+1. Buka halaman utama (`/menu`).
+2. Pilih kategori atau gunakan fitur pencarian untuk menemukan menu.
+3. Pilih menu, tentukan **level pedas** (jika tersedia) dan jumlah pesanan, lalu masukkan ke keranjang.
+4. Pada halaman checkout, isi **Nama Pemesan**, pilih tipe pesanan (**Dine-in** dengan nomor meja, atau **Take-away**).
+5. Pilih metode pembayaran (**Tunai di Kasir** atau **Pembayaran Online / QRIS Virtual Sandbox**).
+6. Setelah checkout, pelanggan mendapatkan kode pesanan dan dapat memantau riwayat pesanan pada menu **Riwayat**.
+
+### 2. Kasir (`/kasir`)
+1. Login menggunakan akun Kasir pada halaman `/login`.
+2. **Antrian Pesanan (`/kasir`):** Pantau pesanan masuk pada papan kanban (*Menunggu Bayar*, *Diproses*, *Siap*), konfirmasi pembayaran tunai, dan perbarui status pesanan.
+3. **POS Walk-in (`/kasir/pos`):** Buat pesanan langsung untuk pelanggan *walk-in* (Take-away), pilih pembayaran Tunai atau QRIS, dan cetak struk (`/kasir/orders/{order}/receipt`).
+4. **Histori Transaksi (`/kasir/history`):** Lihat riwayat transaksi berdasarkan tanggal.
+
+### 3. Manajer (`/manajer`)
+1. Login menggunakan akun Manajer pada halaman `/login`.
+2. **Dashboard (`/manajer`):** Pantau ringkasan omzet, jumlah pesanan, grafik pesanan per jam, menu terlaris, dan notifikasi stok menipis (`< 50`).
+3. **Kelola Data:** Tambah/edit/hapus **Kategori**, **Menu** (termasuk stok & foto), dan **Akun Kasir**.
+4. **Laporan Penjualan (`/manajer/reports`):** Filter laporan berdasarkan rentang tanggal dan metode pembayaran.
 
 ---
 
