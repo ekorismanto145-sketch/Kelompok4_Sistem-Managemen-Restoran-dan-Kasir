@@ -88,9 +88,21 @@ class MenuController extends Controller
 
     public function destroy(Menu $menu): RedirectResponse
     {
+        $hasActiveOrders = $menu->orderItems()
+            ->whereHas('order', fn ($q) => $q->whereNotIn('status', ['completed', 'cancelled']))
+            ->exists();
+
+        if ($hasActiveOrders) {
+            return back()->with('error', 'Menu tidak dapat dihapus karena masih ada pesanan yang sedang berlangsung.');
+        }
+
         try {
             $imageUrl = $menu->image_url;
-            $menu->delete();
+
+            \Illuminate\Support\Facades\DB::transaction(function () use ($menu): void {
+                $menu->orderItems()->delete();
+                $menu->delete();
+            });
 
             if ($imageUrl && str_starts_with($imageUrl, '/storage/')) {
                 Storage::disk('public')->delete(substr($imageUrl, strlen('/storage/')));
@@ -98,7 +110,7 @@ class MenuController extends Controller
 
             return back()->with('success', 'Menu berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException) {
-            return back()->with('error', 'Menu tidak dapat dihapus karena sudah pernah dipesan. Nonaktifkan ketersediaan menu sebagai gantinya.');
+            return back()->with('error', 'Menu tidak dapat dihapus karena masih terhubung dengan data pesanan.');
         }
     }
 
