@@ -41,8 +41,12 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        $category->delete();
+        try {
+            $category->delete();
 
-        return back()->with('success', 'Kategori berhasil dihapus.');
+            return back()->with('success', 'Kategori berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException) {
+            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki menu. Hapus atau pindahkan menu terlebih dahulu.');
+        }
     }
 }
