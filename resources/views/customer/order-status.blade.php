@@ -61,6 +61,14 @@
                         <x-price :amount="$item->price * $item->quantity" class="font-semibold" />
                     </div>
                 @endforeach
+                <div class="flex justify-between border-t border-slate-100 pt-2 text-slate-600">
+                    <span>Subtotal</span>
+                    <x-price :amount="$order->subtotal" />
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>Pajak (10%)</span>
+                    <x-price :amount="$order->tax" />
+                </div>
                 <div class="flex justify-between border-t border-slate-100 pt-2 font-bold">
                     <span>Total</span>
                     <x-price :amount="$order->total" class="text-[#E4572E]" />

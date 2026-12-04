@@ -267,8 +267,7 @@
                                    placeholder="Nama Pemesan"
                                    class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#E4572E] focus:outline-none">
 
-                            <input x-show="type === 'dine_in'" type="number" name="table_number" min="1" max="200" inputmode="numeric" placeholder="Nomor Meja" :required="type === 'dine_in'"
-                                   class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#E4572E] focus:outline-none">
+                            @include('customer.partials.table-selector')
 
                             <select name="payment_method" x-model="paymentMethod" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
                                 <option value="midtrans">Pembayaran Non-tunai</option>
@@ -375,8 +374,7 @@
                                placeholder="Nama Pemesan"
                                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#E4572E] focus:outline-none">
 
-                        <input x-show="type === 'dine_in'" type="number" name="table_number" min="1" max="200" inputmode="numeric" placeholder="Nomor Meja" :required="type === 'dine_in'"
-                               class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#E4572E] focus:outline-none">
+                        @include('customer.partials.table-selector')
 
                         <select name="payment_method" x-model="paymentMethod" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
                             <option value="midtrans">Pembayaran Non-tunai</option>

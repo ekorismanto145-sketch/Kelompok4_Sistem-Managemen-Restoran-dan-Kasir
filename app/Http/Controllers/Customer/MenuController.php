@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,6 +22,15 @@ class MenuController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('customer.menu', compact('categories', 'menus'));
+        $occupiedTables = Order::where('type', 'dine_in')
+            ->whereNotNull('table_number')
+            ->whereNotIn('status', ['completed', 'cancelled'])
+            ->pluck('table_number')
+            ->map(fn ($n) => (int) $n)
+            ->unique()
+            ->values()
+            ->all();
+
+        return view('customer.menu', compact('categories', 'menus', 'occupiedTables'));
     }
 }
