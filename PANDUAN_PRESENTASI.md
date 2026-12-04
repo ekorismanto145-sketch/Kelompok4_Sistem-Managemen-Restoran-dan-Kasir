@@ -11,7 +11,7 @@ Agar audiens/penguji langsung paham, gunakan urutan berikut:
 1. **Perkenalan & Masalah yang Diselesaikan (1 menit)**
    - Aplikasi ini adalah **Sistem Manajemen Restoran & Kasir (PesanAja)** berbasis **Laravel (MVC)**.
    - Tujuannya menghubungkan 3 aktor dalam satu alur real-time:
-     - **Customer (Pelanggan)**: Pesan menu langsung tanpa login, pilih level pedas/suhu, checkout, dan pantau status pesanan.
+     - **Customer (Pelanggan)**: Pesan menu langsung tanpa login, pilih level pedas/suhu, checkout, melakukan pembayaran, dan pantau status pesanan.
      - **Kasir**: Kelola antrean pesanan masuk, terima pembayaran tunai, buat pesanan langsung di POS (*Point of Sale*), dan cetak struk.
      - **Manajer**: Kelola kategori, menu, akun kasir, pantau dashboard, dan export laporan ke Excel.
 
@@ -96,7 +96,7 @@ Jika penguji bertanya *"Di mana letak pencegahan SQL Injection, XSS, dan keamana
     ```
 
 ### C. Pencegahan CSRF (*Cross-Site Request Forgery*)
-- **Cara kerja**: Setiap form `POST`, `PUT`, `PATCH`, atau `DELETE` di Blade menyertakan token `@csrf`. Laravel memverifikasi token ini di server sebelum memproses request, sehingga request palsu dari situs luar akan ditolak (`419 Page Expired`).
+- **Cara kerja**: Setiap method `POST`, `PUT`, `PATCH`, atau `DELETE` di Blade menyertakan token `@csrf`. Laravel memverifikasi token ini di server sebelum memproses request, sehingga request palsu dari situs luar akan ditolak (`419 Page Expired`).
 
 ### D. Autentikasi, Session Fixation, & Role-Based Access Control (RBAC)
 - **Validasi Input & Login**: `app/Http/Controllers/Auth/AuthController.php` (baris `21–37`):
