@@ -88,9 +88,18 @@ class MenuController extends Controller
 
     public function destroy(Menu $menu): RedirectResponse
     {
-        $menu->delete();
+        try {
+            $imageUrl = $menu->image_url;
+            $menu->delete();
 
-        return back()->with('success', 'Menu berhasil dihapus.');
+            if ($imageUrl && str_starts_with($imageUrl, '/storage/')) {
+                Storage::disk('public')->delete(substr($imageUrl, strlen('/storage/')));
+            }
+
+            return back()->with('success', 'Menu berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException) {
+            return back()->with('error', 'Menu tidak dapat dihapus karena sudah pernah dipesan. Nonaktifkan ketersediaan menu sebagai gantinya.');
+        }
     }
 
     private function storeImageUrl(Request $request): ?string
@@ -101,10 +110,17 @@ class MenuController extends Controller
 
         $file = $request->file('image');
 
+        // Di production (mis. Vercel serverless), filesystem lokal tidak persisten; simpan sebagai base64 data URI.
+        if (app()->environment('production')) {
+            $mime = $file->getMimeType() ?: 'image/jpeg';
+
+            return 'data:'.$mime.';base64,'.base64_encode($file->get());
+        }
+
         try {
             $path = $file->store('menus', 'public');
 
-            return asset('storage/'.$path);
+            return '/storage/'.$path;
         } catch (\Throwable) {
             $mime = $file->getMimeType() ?: 'image/jpeg';
 
