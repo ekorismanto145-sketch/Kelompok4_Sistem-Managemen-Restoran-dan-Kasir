@@ -88,14 +88,6 @@ class MenuController extends Controller
 
     public function destroy(Menu $menu): RedirectResponse
     {
-        $hasActiveOrders = $menu->orderItems()
-            ->whereHas('order', fn ($q) => $q->whereNotIn('status', ['completed', 'cancelled']))
-            ->exists();
-
-        if ($hasActiveOrders) {
-            return back()->with('error', 'Menu tidak dapat dihapus karena masih ada pesanan yang sedang berlangsung.');
-        }
-
         try {
             $imageUrl = $menu->image_url;
 
