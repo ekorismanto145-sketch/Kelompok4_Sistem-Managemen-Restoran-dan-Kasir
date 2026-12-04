@@ -32,7 +32,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div class="flex items-center gap-4">
                 @if ($user->avatar)
-                    <img src="{{ asset('storage/'.$user->avatar) }}" alt="{{ $user->name }}"
+                    <img src="{{ str_starts_with($user->avatar, 'data:') ? $user->avatar : '/storage/'.$user->avatar }}" alt="{{ $user->name }}"
                          class="h-16 w-16 rounded-full object-cover border border-slate-200">
                 @else
                     <div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#1E2A47] text-xl font-bold text-white">

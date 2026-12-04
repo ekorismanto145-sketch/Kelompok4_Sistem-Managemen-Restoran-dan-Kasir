@@ -23,6 +23,7 @@
                 <a href="{{ route('kasir.queue') }}" class="block rounded-xl px-3.5 py-2.5 {{ request()->routeIs('kasir.queue') ? 'bg-white/10 font-semibold' : 'text-slate-300 hover:bg-white/5' }}">Antrian Pesanan</a>
                 <a href="{{ route('kasir.pos') }}" class="block rounded-xl px-3.5 py-2.5 {{ request()->routeIs('kasir.pos') ? 'bg-white/10 font-semibold' : 'text-slate-300 hover:bg-white/5' }}">Daftar Menu (POS)</a>
                 <a href="{{ route('kasir.history') }}" class="block rounded-xl px-3.5 py-2.5 {{ request()->routeIs('kasir.history') ? 'bg-white/10 font-semibold' : 'text-slate-300 hover:bg-white/5' }}">Histori Transaksi</a>
+                <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3.5 py-2.5 {{ request()->routeIs('profile.edit') ? 'bg-white/10 font-semibold' : 'text-slate-300 hover:bg-white/5' }}">Profil</a>
                 <form method="POST" action="{{ route('logout') }}" class="pt-4">
                     @csrf
                     <button type="submit" style="background-color: #dc2626; color: #ffffff;" class="w-full rounded-xl px-3.5 py-2.5 text-left font-semibold hover:opacity-90">Keluar</button>

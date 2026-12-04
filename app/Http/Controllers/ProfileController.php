@@ -28,10 +28,26 @@ class ProfileController extends Controller
         ]);
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar) {
-                Storage::disk('public')->delete($user->avatar);
+            if ($user->avatar && ! str_starts_with($user->avatar, 'data:')) {
+                try {
+                    Storage::disk('public')->delete($user->avatar);
+                } catch (\Throwable) {
+                }
             }
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+
+            $file = $request->file('avatar');
+
+            if (app()->environment('production')) {
+                $mime = $file->getMimeType() ?: 'image/jpeg';
+                $data['avatar'] = 'data:'.$mime.';base64,'.base64_encode($file->get());
+            } else {
+                try {
+                    $data['avatar'] = $file->store('avatars', 'public');
+                } catch (\Throwable) {
+                    $mime = $file->getMimeType() ?: 'image/jpeg';
+                    $data['avatar'] = 'data:'.$mime.';base64,'.base64_encode($file->get());
+                }
+            }
         }
 
         $user->update($data);
@@ -44,7 +60,12 @@ class ProfileController extends Controller
         $user = $request->user();
 
         if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
+            if (! str_starts_with($user->avatar, 'data:')) {
+                try {
+                    Storage::disk('public')->delete($user->avatar);
+                } catch (\Throwable) {
+                }
+            }
             $user->update(['avatar' => null]);
         }
 

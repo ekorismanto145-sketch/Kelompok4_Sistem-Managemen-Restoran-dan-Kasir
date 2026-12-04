@@ -16,7 +16,7 @@
         @include('kasir.partials.mobile-sidebar')
 
         <div class="flex-1 min-w-0">
-        <header class="border-b border-slate-200 bg-white">
+        <header class="hidden border-b border-slate-200 bg-white md:block">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
                 <div class="flex items-center gap-2">
                     <span class="text-xl font-extrabold">Pesan<span class="text-[#E4572E]">Aja</span></span>
@@ -28,7 +28,7 @@
                     <a href="{{ route('profile.edit') }}" title="Profil"
                        class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-[#1E2A47] text-xs font-bold text-white hover:opacity-90">
                         @if (auth()->user()->avatar)
-                            <img src="{{ asset('storage/'.auth()->user()->avatar) }}" alt="Profil" class="h-full w-full object-cover">
+                            <img src="{{ str_starts_with(auth()->user()->avatar, 'data:') ? auth()->user()->avatar : '/storage/'.auth()->user()->avatar }}" alt="Profil" class="h-full w-full object-cover">
                         @else
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         @endif
