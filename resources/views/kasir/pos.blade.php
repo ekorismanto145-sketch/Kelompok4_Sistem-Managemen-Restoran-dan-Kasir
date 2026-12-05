@@ -24,17 +24,33 @@
         },
         addToCart() {
             const extra = this.selectedMenu.has_spicy_level ? this.extraFee(this.spicyLevel) : 0;
-            this.cart.push({
-                id: this.selectedMenu.id,
-                name: this.selectedMenu.name,
-                price: this.selectedMenu.price + extra,
-                has_spicy_level: this.selectedMenu.has_spicy_level,
-                spicy_level: this.selectedMenu.has_spicy_level ? this.spicyLevel : null,
-                has_temperature_option: this.selectedMenu.has_temperature_option,
-                temperature: this.selectedMenu.has_temperature_option ? this.temperature : null,
-                note: this.note,
-                qty: this.qty,
-            });
+            const spicyLvl = this.selectedMenu.has_spicy_level ? this.spicyLevel : null;
+            const temp = this.selectedMenu.has_temperature_option ? this.temperature : null;
+
+            const existing = this.cart.find(item =>
+                item.id === this.selectedMenu.id &&
+                item.spicy_level === spicyLvl &&
+                item.temperature === temp
+            );
+
+            if (existing) {
+                existing.qty = Math.min(1000, existing.qty + this.qty);
+                if (this.note && !existing.note) {
+                    existing.note = this.note;
+                }
+            } else {
+                this.cart.push({
+                    id: this.selectedMenu.id,
+                    name: this.selectedMenu.name,
+                    price: this.selectedMenu.price + extra,
+                    has_spicy_level: this.selectedMenu.has_spicy_level,
+                    spicy_level: spicyLvl,
+                    has_temperature_option: this.selectedMenu.has_temperature_option,
+                    temperature: temp,
+                    note: this.note,
+                    qty: this.qty,
+                });
+            }
             this.sheetOpen = false;
         },
         get totalPrice() {
