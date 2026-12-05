@@ -259,7 +259,7 @@
                             <span>Total Pembayaran</span>
                             <span class="text-[#E4572E]" x-text="formatRp(totalPrice + Math.round(totalPrice * 0.10))"></span>
                         </div>
-                        <form method="POST" action="{{ route('customer.checkout') }}" class="mt-3 space-y-2.5" x-data="{ type: 'dine_in', paymentMethod: 'midtrans' }">
+                        <form method="POST" action="{{ route('customer.checkout') }}" data-turbo="false" class="mt-3 space-y-2.5" x-data="{ type: 'dine_in', paymentMethod: 'midtrans' }">
                             @csrf
                             <template x-for="(item, idx) in cart" :key="idx">
                                 <div>
@@ -367,7 +367,7 @@
                         <span class="text-[#E4572E]" x-text="formatRp(totalPrice + Math.round(totalPrice * 0.10))"></span>
                     </div>
 
-                    <form method="POST" action="{{ route('customer.checkout') }}" class="mt-3 space-y-2.5" x-data="{ type: 'dine_in', paymentMethod: 'midtrans' }">
+                    <form method="POST" action="{{ route('customer.checkout') }}" data-turbo="false" class="mt-3 space-y-2.5" x-data="{ type: 'dine_in', paymentMethod: 'midtrans' }">
                         @csrf
                         <template x-for="(item, idx) in cart" :key="idx">
                             <div>

@@ -16,6 +16,7 @@
         <script src="https://cdn.tailwindcss.com"></script>
     @endif
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.12/dist/turbo.es2017-esm.js"></script>
 </head>
 <body class="min-h-screen bg-slate-50 text-[#1E2A47] font-['Plus_Jakarta_Sans',sans-serif] antialiased">
     @if (session('success'))
