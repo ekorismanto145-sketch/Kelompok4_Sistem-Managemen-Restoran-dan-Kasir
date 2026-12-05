@@ -32,6 +32,7 @@
         drawerOpen: false,
         mobileCartOpen: false,
         search: '{{ request('search', '') }}',
+        selectedCategory: {{ request('category') ? (int) request('category') : 'null' }},
         cart: [],
         sheetOpen: false,
         selectedMenu: null,
@@ -54,18 +55,34 @@
         },
         addToCart() {
             const extra = this.selectedMenu.has_spicy_level ? this.extraFee(this.spicyLevel) : 0;
-            this.cart.push({
-                id: this.selectedMenu.id,
-                name: this.selectedMenu.name,
-                base_price: this.selectedMenu.price,
-                price: this.selectedMenu.price + extra,
-                has_spicy_level: this.selectedMenu.has_spicy_level,
-                spicy_level: this.selectedMenu.has_spicy_level ? this.spicyLevel : null,
-                has_temperature_option: this.selectedMenu.has_temperature_option,
-                temperature: this.selectedMenu.has_temperature_option ? this.temperature : null,
-                note: this.note,
-                qty: this.qty,
-            });
+            const spicyLvl = this.selectedMenu.has_spicy_level ? this.spicyLevel : null;
+            const temp = this.selectedMenu.has_temperature_option ? this.temperature : null;
+
+            const existing = this.cart.find(item =>
+                item.id === this.selectedMenu.id &&
+                item.spicy_level === spicyLvl &&
+                item.temperature === temp
+            );
+
+            if (existing) {
+                existing.qty = Math.min(1000, existing.qty + this.qty);
+                if (this.note && !existing.note) {
+                    existing.note = this.note;
+                }
+            } else {
+                this.cart.push({
+                    id: this.selectedMenu.id,
+                    name: this.selectedMenu.name,
+                    base_price: this.selectedMenu.price,
+                    price: this.selectedMenu.price + extra,
+                    has_spicy_level: this.selectedMenu.has_spicy_level,
+                    spicy_level: spicyLvl,
+                    has_temperature_option: this.selectedMenu.has_temperature_option,
+                    temperature: temp,
+                    note: this.note,
+                    qty: this.qty,
+                });
+            }
             this.sheetOpen = false;
         },
         updateCartSpicyLevel(idx, lvl) {
@@ -112,10 +129,7 @@
                     <span>Pesan<span class="text-[#E4572E]">Aja</span></span>
                 </a>
 
-                <form method="GET" action="{{ route('customer.menu') }}" class="min-w-0 flex-1 max-w-md">
-                    @if (request('category'))
-                        <input type="hidden" name="category" value="{{ request('category') }}">
-                    @endif
+                <form @submit.prevent class="min-w-0 flex-1 max-w-md">
                     <input type="search" name="search" x-model="search"
                            placeholder="Cari menu..."
                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:border-[#E4572E] focus:bg-white focus:outline-none">
@@ -131,15 +145,17 @@
 
             {{-- Category Chips --}}
             <div class="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 pb-3">
-                <a href="{{ route('customer.menu', array_filter(['search' => request('search')])) }}"
-                   class="shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition {{ !request('category') ? 'bg-[#E4572E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                <button type="button" @click="selectedCategory = null"
+                        :class="selectedCategory === null ? 'bg-[#E4572E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                        class="shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition">
                     Semua
-                </a>
+                </button>
                 @foreach ($categories as $category)
-                    <a href="{{ route('customer.menu', array_filter(['category' => $category->id, 'search' => request('search')])) }}"
-                       class="shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition {{ (int) request('category') === $category->id ? 'bg-[#E4572E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                    <button type="button" @click="selectedCategory = {{ $category->id }}"
+                            :class="selectedCategory === {{ $category->id }} ? 'bg-[#E4572E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                            class="shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition">
                         {{ $category->name }}
-                    </a>
+                    </button>
                 @endforeach
             </div>
         </header>
@@ -156,7 +172,7 @@
                     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
                         @foreach ($menus as $menu)
                             @php $isOutOfStock = !$menu->is_available || $menu->stock <= 0; @endphp
-                            <div x-show="search.trim() === '' || @js(strtolower($menu->name)).includes(search.toLowerCase())"
+                            <div x-show="(selectedCategory === null || selectedCategory === {{ $menu->category_id }}) && (search.trim() === '' || @js(strtolower($menu->name)).includes(search.toLowerCase()))"
                                  class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3 shadow-sm {{ $isOutOfStock ? 'opacity-60' : '' }}">
                                 <div>
                                     <div class="relative mb-2.5 aspect-square overflow-hidden rounded-xl bg-slate-100">

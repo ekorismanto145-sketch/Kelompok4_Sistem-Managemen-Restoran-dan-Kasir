@@ -14,7 +14,7 @@ class CheckoutController extends Controller
     public function store(Request $request, OrderService $orderService): RedirectResponse
     {
         $data = $request->validate([
-            'customer_name' => ['required', 'string', 'max:255', 'regex:/^(?=.*[a-zA-Z])[a-zA-Z\s]+$/'],
+            'customer_name' => ['required', 'string', 'min:4', 'max:255', 'regex:/^(?=.*[a-zA-Z])[a-zA-Z\s]+$/'],
             'type' => ['required', 'in:dine_in,take_away'],
             'table_number' => ['required_if:type,dine_in', 'nullable', 'integer', 'min:1', 'max:100'],
             'payment_method' => ['required', 'in:midtrans,cash'],

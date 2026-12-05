@@ -100,8 +100,6 @@ class OrderService
 
             $todayCount = Order::whereDate('paid_at', today())
                 ->whereNotNull('queue_number')
-                ->lockForUpdate()
-                ->pluck('id')
                 ->count();
 
             $queueNumber = 'A-'.str_pad((string) ($todayCount + 1), 3, '0', STR_PAD_LEFT);
@@ -113,6 +111,6 @@ class OrderService
             ]);
 
             return $locked;
-        });
+        }, 5);
     }
 }
